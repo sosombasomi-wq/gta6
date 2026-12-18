@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GTA 6 iCloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--night:#140b2e;--pink:#ff3d8b;--teal:#2de2d0;--cream:#fff4ea}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--night);color:var(--cream);font-family:Outfit,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+
+/* Landing */
+.hero{position:relative;height:100%;display:grid;place-items:center;text-align:center;overflow:hidden;
+  background:linear-gradient(#140b2e 0%,#3a1250 42%,#a3205f 68%,#ff7a45 100%)}
+.sun{position:absolute;left:50%;top:44%;width:min(72vw,540px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:linear-gradient(#ffd36b 10%,var(--pink) 90%);
+  -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 55%,#000 55% 67%,transparent 67% 72%,#000 72% 82%,transparent 82% 88%,#000 88%);
+          mask:linear-gradient(#000 0 52%,transparent 52% 55%,#000 55% 67%,transparent 67% 72%,#000 72% 82%,transparent 82% 88%,#000 88%)}
+.floor{position:absolute;left:-60%;right:-60%;bottom:0;height:38%;background:
+  repeating-linear-gradient(90deg,rgba(45,226,208,.55) 0 2px,transparent 2px 64px),
+  repeating-linear-gradient(0deg,rgba(45,226,208,.55) 0 2px,transparent 2px 48px),var(--night);
+  transform:perspective(260px) rotateX(58deg);transform-origin:50% 100%}
+.content{position:relative;z-index:2;padding:24px;display:grid;gap:36px;justify-items:center}
+h1{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;font-size:clamp(4.5rem,20vw,12rem);line-height:.9;letter-spacing:.01em;
+  color:var(--cream);text-shadow:.04em .04em 0 var(--pink),.08em .08em 0 var(--night)}
+.play{border:0;border-radius:999px;padding:18px 34px;background:var(--cream);color:var(--night);font-weight:600;font-size:1.15rem;
+  box-shadow:5px 5px 0 var(--pink);transition:transform .12s,box-shadow .12s}
+.play:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--pink)}
+.play:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--pink)}
+
+/* Player: video only, no controls */
+.player{position:fixed;inset:0;z-index:10;background:#000;cursor:none}
+.player[hidden]{display:none}
+video{width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font-size:1.1rem;background:rgba(0,0,0,.75);cursor:default}
+.msg[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<main class="hero">
+  <div class="sun"></div>
+  <div class="floor"></div>
+  <div class="content">
+    <h1>GTA 6</h1>
+    <button class="play" id="play">Play GTA 6 iCloud</button>
+  </div>
+</main>
+
+<div class="player" id="player" hidden>
+  <video id="v" playsinline disablepictureinpicture controlslist="nodownload noplaybackrate noremoteplayback"></video>
+  <div class="msg" id="msg" hidden></div>
+</div>
+
+<script>
+const player = document.getElementById('player'), v = document.getElementById('v'), msg = document.getElementById('msg');
+const clips = ['INTRO.mp4', 'GTI.mp4'];
+let idx = 0;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+function enterFS() {
+  const f = player.requestFullscreen || player.webkitRequestFullscreen;
+  if (f) { const r = f.call(player); if (r && r.catch) r.catch(() => {}); }
+}
+function exitFS() {
+  const f = document.exitFullscreen || document.webkitExitFullscreen;
+  if (f && fsEl()) { const r = f.call(document); if (r && r.catch) r.catch(() => {}); }
+}
+function load(n) {
+  idx = n; msg.hidden = true;
+  v.src = clips[n];
+  v.play().catch(() => {});
+}
+function openPlayer() { player.hidden = false; enterFS(); load(0); }
+function closePlayer() {
+  v.pause(); v.removeAttribute('src'); v.load();
+  player.hidden = true; exitFS();
+}
+
+document.getElementById('play').onclick = openPlayer;
+v.addEventListener('ended', () => idx === 0 ? load(1) : closePlayer());
+v.addEventListener('error', () => {
+  if (!v.getAttribute('src')) return;
+  msg.textContent = 'Couldn’t load ' + clips[idx] + '. Put it in the same folder as this page.';
+  msg.hidden = false;
+});
+v.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !player.hidden && !fsEl()) closePlayer(); });
+['fullscreenchange', 'webkitfullscreenchange'].forEach(e =>
+  document.addEventListener(e, () => { if (!fsEl() && !player.hidden) closePlayer(); }));
+</script>
+</body>
+</html>
